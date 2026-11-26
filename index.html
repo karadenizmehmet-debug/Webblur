@@ -10,14 +10,14 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <script>try{var t=localStorage.getItem("webblur-tema");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=1.3">
+<link rel="stylesheet" href="style.css?v=1.5">
 </head>
 <body>
 <header class="top">
   <div class="brand">
     <img src="icon.svg" alt="" width="34" height="34">
     <div>
-      <h1>WebBlur <span class="ver">v1.4</span></h1>
+      <h1>WebBlur <span class="ver">v1.5</span></h1>
       <p>Fotoğraflardaki yüzleri gizler: blur, mozaik, emoji</p>
     </div>
   </div>
@@ -82,12 +82,17 @@
 </main>
 
 <footer class="bar" id="bar" hidden>
+  <div class="selbar">
+    <span id="selInfo">Seçmek için fotoğrafın köşesindeki ◯ işaretine dokunun</span>
+    <button type="button" class="link" id="selAllBtn">Tümünü seç</button>
+    <button type="button" class="link" id="selNoneBtn" hidden>Seçimi kaldır</button>
+  </div>
   <button class="btn ghost" id="clearBtn">Temizle</button>
-  <button class="btn" id="shareBtn" hidden>Paylaş / Kaydet</button>
+  <button class="btn" id="shareBtn" hidden>Tümünü Paylaş / Kaydet</button>
   <button class="btn primary" id="zipBtn">Tümünü İndir (ZIP)</button>
 </footer>
 
-<div class="credit">WebBlur v1.4 · © Mehmet Karadeniz, 2026-2027</div>
+<div class="credit">WebBlur v1.5 · © Mehmet Karadeniz, 2026-2027</div>
 
 <!-- Düzenleyici -->
 <div class="modal" id="editor" hidden>
@@ -138,7 +143,7 @@
 
 <script src="lib/face-api.js"></script>
 <script src="lib/jszip.min.js"></script>
-<script src="app.js?v=1.3"></script>
+<script src="app.js?v=1.5"></script>
 <script>
 // Adres paylaş düğmesi: önce sistem paylaşımı, olmazsa adresi panoya kopyalar. Mehmet Karadeniz, 2026-2027
 (function () {

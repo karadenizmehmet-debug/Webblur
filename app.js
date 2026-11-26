@@ -6,7 +6,7 @@
 */
 'use strict';
 
-const APP_VERSION = '1.4';
+const APP_VERSION = '1.5';
 
 const MODEL_URL = './model';
 const DETECT_MAX_SIDE = 1600;     // tespit için kullanılan çözünürlük
@@ -40,6 +40,7 @@ const els = {
   strength: $('strength'), padding: $('padding'), threshold: $('threshold'), shapeSeg: $('shapeSeg'),
   strengthVal: $('strengthVal'), paddingVal: $('paddingVal'), thresholdVal: $('thresholdVal'),
   zipBtn: $('zipBtn'), shareBtn: $('shareBtn'), clearBtn: $('clearBtn'),
+  selInfo: $('selInfo'), selAllBtn: $('selAllBtn'), selNoneBtn: $('selNoneBtn'),
   editor: $('editor'), edCanvas: $('edCanvas'), edTitle: $('edTitle'), edLoading: $('edLoading'),
   edStrength: $('edStrength'), edStrengthVal: $('edStrengthVal'),
   edClose: $('edClose'), edPrev: $('edPrev'), edNext: $('edNext'),
@@ -432,7 +433,7 @@ const newFaceKey = () => faceKey++;
 async function addFiles(files) {
   const images = [...files].filter((f) => f.type.startsWith('image/') || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name));
   for (const file of images) {
-    const photo = { id: nextId++, file, name: file.name, faces: [], status: 'bekliyor', thumb: null, tile: null, undo: [], redo: [] };
+    const photo = { id: nextId++, file, name: file.name, faces: [], status: 'bekliyor', thumb: null, tile: null, undo: [], redo: [], selected: false };
     state.photos.push(photo);
     createTile(photo);
     try {
@@ -452,8 +453,13 @@ async function addFiles(files) {
 function createTile(photo) {
   const tile = document.createElement('div');
   tile.className = 'tile';
-  tile.innerHTML = '<canvas></canvas><span class="badge"></span><div class="spin">Bekliyor…</div>';
-  tile.addEventListener('click', () => openEditor(state.photos.indexOf(photo)));
+  tile.innerHTML = '<canvas></canvas><span class="badge"></span><div class="spin">Bekliyor…</div>'
+    + '<button type="button" class="sel" aria-label="Seç" title="Seç"></button>';
+  tile.addEventListener('click', (e) => {
+    // Seçim işaretine ya da seçim varken karoya dokunmak: seç / bırak
+    if (e.target.closest('.sel') || selectedPhotos().length) toggleSelect(photo);
+    else openEditor(state.photos.indexOf(photo));
+  });
   photo.tile = tile;
   els.grid.appendChild(tile);
   updateLayout();
@@ -489,7 +495,49 @@ function updateLayout() {
   const has = state.photos.length > 0;
   els.empty.hidden = has;
   els.bar.hidden = !has;
+  updateSelectionUI();
 }
+
+/* ---------- Seçim ---------- */
+
+const selectedPhotos = () => state.photos.filter((p) => p.selected);
+
+function toggleSelect(photo) {
+  photo.selected = !photo.selected;
+  updateSelectionUI();
+}
+
+function selectAll(on) {
+  for (const p of state.photos) p.selected = on && p.status !== 'hata';
+  updateSelectionUI();
+}
+
+/** Seçim varsa butonlar yalnız seçilenlerle, yoksa tüm fotoğraflarla çalışır. */
+function updateSelectionUI() {
+  const n = selectedPhotos().length;
+  const total = state.photos.length;
+  for (const p of state.photos) {
+    if (!p.tile) continue;
+    p.tile.classList.toggle('selected', p.selected);
+    const b = p.tile.querySelector('.sel');
+    b.setAttribute('aria-label', p.selected ? 'Seçimi kaldır' : 'Seç');
+    b.title = b.getAttribute('aria-label');
+  }
+  els.selInfo.innerHTML = n
+    ? `<b>${n}</b> / ${total} seçili`
+    : 'Seçmek için fotoğrafın köşesindeki ◯ işaretine dokunun';
+  els.selAllBtn.hidden = n === total;
+  els.selNoneBtn.hidden = n === 0;
+  els.zipBtn.textContent = n ? `ZIP İndir (${n})` : 'Tümünü İndir (ZIP)';
+  els.shareBtn.textContent = n ? `Paylaş (${n})` : 'Tümünü Paylaş / Kaydet';
+  els.clearBtn.textContent = n ? `Çıkar (${n})` : 'Temizle';
+}
+
+/** Dışa aktarılacak fotoğraflar: seçim varsa seçilenler, yoksa hepsi. */
+const exportTargets = () => {
+  const sel = selectedPhotos();
+  return (sel.length ? sel : state.photos).filter((p) => p.status !== 'hata');
+};
 
 function updateStatus() {
   if (!state.modelReady) return;
@@ -838,10 +886,10 @@ async function exportPhoto(photo) {
 async function exportAll(onProgress) {
   const used = new Set();
   const out = [];
-  for (let i = 0; i < state.photos.length; i++) {
-    const p = state.photos[i];
-    if (p.status === 'hata') continue;
-    onProgress(i + 1, state.photos.length);
+  const list = exportTargets();
+  for (let i = 0; i < list.length; i++) {
+    const p = list[i];
+    onProgress(i + 1, list.length);
     out.push({ name: outputName(p, used), blob: await exportPhoto(p) });
   }
   return out;
@@ -877,12 +925,14 @@ async function withBusy(btn, fn) {
   } finally {
     btn.textContent = label;
     updateStatus();
+    updateSelectionUI();
   }
 }
 
 async function downloadZip() {
   await withBusy(els.zipBtn, async (progress) => {
     const files = await exportAll(progress);
+    if (!files.length) { toast('İndirilecek fotoğraf yok.'); return; }
     const zip = new JSZip();
     for (const f of files) zip.file(f.name, f.blob);
     els.zipBtn.textContent = 'ZIP oluşturuluyor…';
@@ -895,6 +945,7 @@ async function downloadZip() {
 async function shareFiles() {
   await withBusy(els.shareBtn, async (progress) => {
     const items = await exportAll(progress);
+    if (!items.length) { toast('Paylaşılacak fotoğraf yok.'); return; }
     const files = items.map((f) => new File([f.blob], f.name, { type: f.blob.type }));
     if (!navigator.canShare || !navigator.canShare({ files })) {
       for (const f of items) downloadBlob(f.blob, f.name);
@@ -949,9 +1000,17 @@ function bindEvents() {
   els.zipBtn.addEventListener('click', downloadZip);
   els.shareBtn.addEventListener('click', shareFiles);
   els.clearBtn.addEventListener('click', () => {
+    const n = selectedPhotos().length;
+    if (n) {
+      if (!confirm(`Seçili ${n} fotoğraf listeden çıkarılsın mı?`)) return;
+      for (let i = state.photos.length - 1; i >= 0; i--) if (state.photos[i].selected) removePhoto(i);
+      return;
+    }
     if (!confirm('Tüm fotoğraflar listeden çıkarılsın mı?')) return;
     while (state.photos.length) removePhoto(0);
   });
+  els.selAllBtn.addEventListener('click', () => selectAll(true));
+  els.selNoneBtn.addEventListener('click', () => selectAll(false));
 
   els.edClose.addEventListener('click', closeEditor);
   els.edPrev.addEventListener('click', () => openEditor(state.editor.index - 1));
