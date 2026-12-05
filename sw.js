@@ -1,6 +1,6 @@
 /* WebBlur çevrimdışı önbellek — Mehmet Karadeniz, 2026-2027
    Yalnızca uygulama dosyalarını önbelleğe alır; kullanıcı fotoğrafları hiçbir yere gönderilmez. */
-const VERSION = '1.5';
+const VERSION = '1.5.1';
 const CACHE = `webblur-v${VERSION}`;
 const ASSETS = [
   './', 'index.html', 'style.css?v=' + VERSION, 'app.js?v=' + VERSION, 'manifest.json', 'icon.svg',
@@ -15,7 +15,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('webblur-v') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
