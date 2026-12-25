@@ -1,4 +1,4 @@
-# WebBlur v1.2
+# WebBlur v1.6
 
 Fotoğraflardaki yüzleri **cihaz üzerinde** bulanıklaştıran web uygulaması.
 Fotoğraflar hiçbir sunucuya yüklenmez; yüz tespiti ve bulanıklaştırma tarayıcıda yapılır.
@@ -17,6 +17,10 @@ Fotoğraflar hiçbir sunucuya yüklenmez; yüz tespiti ve bulanıklaştırma tar
 GitHub Pages üzerinden açın: Settings → Pages → Branch: `main` / root.
 
 ## Sürümler
+- **v1.6** — iPhone tarzı yeni arayüz ("karanlık oda"); işlevler aynı
+- **v1.5.1** — Service worker yalnız kendi önbelleğini siler
+- **v1.5** — Fotoğraf seçimi; ZIP / Paylaş seçilenlerle ya da tümüyle
+- **v1.4** — Adres paylaş düğmesi
 - **v1.3** — Koyu / normal mod düğmesi (varsayılan sistem ayarını izler)
 - **v1.2** — Düzenleyicide geri al / ileri al, yakınlaştırma (iki parmak, tekerlek, +/− düğmeleri), Tümünü kaldır / geri getir
 - **v1.1** — Gizleme türleri (Blur, Mozaik, Emoji, Düz renk); düzenleyicide tür seçimi; önbellek düzeltmesi
