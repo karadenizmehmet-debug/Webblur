@@ -1102,7 +1102,8 @@ init();
   if (!seg || !ozet) return;
   const yaz = () => { const b = seg.querySelector('button.on'); ozet.textContent = b ? b.textContent : ''; };
   // İlk fotoğraf eklenince ayarlar açılır, boşken kapalı kalır
-  new MutationObserver(() => { document.getElementById('ayarlar').open = els.empty.hidden; document.body.classList.toggle('dolu', els.empty.hidden); }).observe(els.empty, { attributes: true, attributeFilter: ['hidden'] });
+  let dolu = false; // yalnız boş/dolu değişince; kullanıcının kapattığı ayar kendiliğinden açılmasın
+  new MutationObserver(() => { if (dolu === els.empty.hidden) return; dolu = els.empty.hidden; document.getElementById('ayarlar').open = dolu; document.body.classList.toggle('dolu', dolu); }).observe(els.empty, { attributes: true, attributeFilter: ['hidden'] });
   new MutationObserver(yaz).observe(seg, { subtree: true, attributes: true, attributeFilter: ['class'] });
   yaz();
 })();
