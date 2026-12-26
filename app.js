@@ -6,7 +6,7 @@
 */
 'use strict';
 
-const APP_VERSION = '1.6';
+const APP_VERSION = '1.7';
 
 const MODEL_URL = './model';
 const DETECT_MAX_SIDE = 1600;     // tespit için kullanılan çözünürlük
@@ -1094,4 +1094,16 @@ init();
   btn.addEventListener('click', () => { const next = isDark() ? 'light' : 'dark'; root.setAttribute('data-theme', next);
     try { localStorage.setItem('webblur-tema', next); } catch (e) {} draw(); });
   draw();
+})();
+
+// Kapalı ayar başlığında seçili gizleme türü yazar
+(function () {
+  const seg = document.getElementById('modeSeg'), ozet = document.getElementById('ayarOzet');
+  if (!seg || !ozet) return;
+  const yaz = () => { const b = seg.querySelector('button.on'); ozet.textContent = b ? b.textContent : ''; };
+  // İlk fotoğraf eklenince ayarlar açılır, boşken kapalı kalır
+  let dolu = false; // yalnız boş/dolu değişince; kullanıcının kapattığı ayar kendiliğinden açılmasın
+  new MutationObserver(() => { if (dolu === els.empty.hidden) return; dolu = els.empty.hidden; document.getElementById('ayarlar').open = dolu; document.body.classList.toggle('dolu', dolu); }).observe(els.empty, { attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(yaz).observe(seg, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  yaz();
 })();
