@@ -10,14 +10,14 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <script>try{var t=localStorage.getItem("webblur-tema");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=1.6">
+<link rel="stylesheet" href="style.css?v=1.7">
 </head>
 <body>
 <header class="top">
   <div class="brand">
     <img src="icon.svg" alt="" width="34" height="34">
     <div>
-      <h1>WebBlur <span class="ver">v1.6</span></h1>
+      <h1>WebBlur <span class="ver">v1.7</span></h1>
       <p>Fotoğraflardaki yüzleri gizler: blur, mozaik, emoji</p>
     </div>
   </div>
@@ -28,11 +28,12 @@
 
 <main>
   <section class="add">
-    <label class="btn primary big" for="fileInput">＋ Fotoğraf Ekle</label>
+    <label class="sahne" for="fileInput"><svg class="yuz" viewBox="0 0 240 150" aria-hidden="true"><defs><pattern id="mz" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#c99a78"/><rect width="7" height="7" fill="#e3b591"/><rect x="7" y="7" width="7" height="7" fill="#a87a5b"/></pattern><clipPath id="yk"><ellipse cx="120" cy="70" rx="31" ry="38"/></clipPath></defs><g fill="#6f7d8c"><path d="M12 150c2-32 18-46 42-46s40 14 42 46z"/><path d="M144 150c2-32 18-46 42-46s40 14 42 46z"/></g><path d="M62 150c3-38 24-52 58-52s55 14 58 52z" fill="#3d4a59"/><ellipse cx="54" cy="78" rx="23" ry="28" fill="#d6a583"/><ellipse cx="186" cy="78" rx="23" ry="28" fill="#b98360"/><path d="M31 74c0-22 10-30 23-30s23 8 23 30c-6-12-14-16-23-16s-17 4-23 16z" fill="#3a2a20"/><path d="M163 74c0-22 10-30 23-30s23 8 23 30c-6-12-14-16-23-16s-17 4-23 16z" fill="#1f1712"/><ellipse cx="120" cy="70" rx="31" ry="38" fill="#e3b591"/><g clip-path="url(#yk)"><rect x="80" y="26" width="80" height="90" fill="url(#mz)"/></g><ellipse class="cer" cx="54" cy="78" rx="29" ry="34"/><ellipse class="cer" cx="186" cy="78" rx="29" ry="34"/><ellipse class="cer ok" cx="120" cy="70" rx="38" ry="45"/></svg><span class="btn primary big">＋ Fotoğraf Ekle</span></label>
     <input id="fileInput" type="file" accept="image/*" multiple hidden>
     <div id="status" class="status">Model yükleniyor…</div>
   </section>
 
+  <details class="ayarlar" id="ayarlar"><summary>Gizleme ayarları<span id="ayarOzet"></span></summary>
   <section class="settings card">
     <div class="row wide">
       <span class="lbl">Gizleme türü</span>
@@ -71,11 +72,10 @@
         <button data-shape="rect">Dikdörtgen</button>
       </div>
     </div>
-  </section>
+  </section></details>
 
   <section id="empty" class="empty">
-    <p>Henüz fotoğraf yok. Birden fazla fotoğrafı aynı anda seçebilirsiniz.</p>
-    <p class="hint">Yüzler otomatik bulunur. Bir fotoğrafa dokunup yüzü açıp kapatabilir veya elle bölge ekleyebilirsiniz.</p>
+    <p class="hint">Birden fazla fotoğrafı aynı anda seçebilirsiniz. Yüzler otomatik bulunur. Fotoğrafa dokunup yüzü açıp kapatabilir veya elle bölge ekleyebilirsiniz.</p>
   </section>
 
   <section id="grid" class="grid"></section>
@@ -92,7 +92,7 @@
   <button class="btn primary" id="zipBtn">Tümünü İndir (ZIP)</button>
 </footer>
 
-<div class="credit">WebBlur v1.6 · © Mehmet Karadeniz, 2026-2027</div>
+<div class="credit">WebBlur v1.7 · © Mehmet Karadeniz, 2026-2027</div>
 
 <!-- Düzenleyici -->
 <div class="modal" id="editor" hidden>
@@ -143,7 +143,7 @@
 
 <script src="lib/face-api.js"></script>
 <script src="lib/jszip.min.js"></script>
-<script src="app.js?v=1.6"></script>
+<script src="app.js?v=1.7"></script>
 <script>
 // Adres paylaş düğmesi: önce sistem paylaşımı, olmazsa adresi panoya kopyalar. Mehmet Karadeniz, 2026-2027
 (function () {
